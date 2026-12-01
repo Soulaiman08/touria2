@@ -488,7 +488,10 @@ export const productService = {
             slug: p.category.slug,
             nameAr: p.category.nameAr,
             nameFr: p.category.nameFr,
-            nameEn: p.category.nameEn,
+            nameEn:
+              p.category.nameEn.trim().toLowerCase() === 'niquab'
+                ? 'Niqab'
+                : p.category.nameEn,
             config: p.category.config,
           }
         : undefined,

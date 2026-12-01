@@ -142,7 +142,7 @@ function InfiniteProductGridInner({
         {products.map((product, idx) => (
           <div
             key={product.id}
-            className="animate-card-enter"
+            className="animate-card-enter h-full"
             style={{
               animationDelay: `${Math.min(idx % 6, 4) * 24}ms`,
             }}

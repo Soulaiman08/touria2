@@ -54,8 +54,25 @@ export function FeaturedCollectionShowcase({
   }, [initialCatalogProducts])
 
   const allTabProducts = useMemo(() => {
-    if (initialFeatured.length > 0) return initialFeatured
-    return initialCatalogProducts.slice(0, 4)
+    const seen = new Set<string>()
+    const merged: ProductCardType[] = []
+
+    for (const item of initialFeatured) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id)
+        merged.push(item)
+      }
+    }
+
+    for (const item of initialCatalogProducts) {
+      if (merged.length >= 8) break
+      if (!seen.has(item.id)) {
+        seen.add(item.id)
+        merged.push(item)
+      }
+    }
+
+    return merged
   }, [initialFeatured, initialCatalogProducts])
 
   const displayedProducts = useMemo(() => {
@@ -258,7 +275,7 @@ export function FeaturedCollectionShowcase({
             {displayedProducts.map((p, i) => (
               <div
                 key={p.id}
-                className="animate-card-enter"
+                className="animate-card-enter h-full"
                 style={{
                   animationDelay: `${Math.min(i, 4) * 28}ms`,
                 }}

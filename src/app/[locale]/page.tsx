@@ -144,6 +144,8 @@ export default async function HomePage({ params }: HomePageProps) {
 
   const whatsappNumber = (settings.whatsapp || '').replace(/[^0-9]/g, '')
   const allCatalogCount = categories.reduce((sum, c) => sum + (c.productCount ?? 0), 0)
+  const showNewArrivals =
+    catalogPreviewResponse.total > 4 && newestResponse.items.length > 0
 
   const heroProducts = featured.length > 0 ? featured : newestResponse.items.slice(0, 8)
 
@@ -206,23 +208,23 @@ export default async function HomePage({ params }: HomePageProps) {
 
     bestEyebrow:
       locale === 'ar'
-        ? 'مختارات الدار'
+        ? 'تشكيلة دار ثريا'
         : locale === 'fr'
-          ? 'Sélection signature'
-          : 'Atelier Selection',
+          ? 'Atelier Thuraya'
+          : 'Atelier Thuraya',
 
     bestSellers:
       locale === 'ar'
-        ? 'الأكثر مبيعًا'
+        ? 'مختارات الدار'
         : locale === 'fr'
-          ? 'Meilleures ventes'
-          : 'Best Sellers',
+          ? 'Sélection signature'
+          : 'Signature Collection',
 
     bestSub:
       locale === 'ar'
-        ? 'اختيارات مميزة من أرقى جلابياتنا المغربية'
+        ? 'اختيارات مميزة من أرقى جلابياتنا ونقاباتنا المغربية'
         : locale === 'fr'
-          ? 'Nos créations les plus appréciées'
+          ? 'Nos créations artisanales les plus appréciées'
           : 'Our most beloved handcrafted pieces',
 
     newEyebrow:
@@ -562,68 +564,66 @@ export default async function HomePage({ params }: HomePageProps) {
       </ScrollReveal>
 
       {/* ===================================================
-          4. NEW ARRIVALS COLLECTION
+          4. NEW ARRIVALS COLLECTION (Shown once catalog > 4)
       =================================================== */}
-      <ScrollReveal>
-        <section
-          className="home-section home-section-muted"
-          aria-label={labels.newCol}
-        >
-        <div className="container-brand space-y-4 sm:space-y-6">
-          <div
-            className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 pb-1"
-            dir={isRTL ? 'rtl' : 'ltr'}
+      {showNewArrivals && (
+        <ScrollReveal>
+          <section
+            className="home-section home-section-muted"
+            aria-label={labels.newCol}
           >
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[var(--gold)]">
-                <span className="w-5 h-px bg-[var(--gold)]/60" aria-hidden="true" />
-                <span>{labels.newEyebrow}</span>
-              </div>
+            <div className="container-brand space-y-4 sm:space-y-6">
+              <div
+                className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 pb-1"
+                dir={isRTL ? 'rtl' : 'ltr'}
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[var(--gold)]">
+                    <span className="w-5 h-px bg-[var(--gold)]/60" aria-hidden="true" />
+                    <span>{labels.newEyebrow}</span>
+                  </div>
 
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-xl sm:text-3xl font-bold text-[var(--text-primary)] truncate m-0">
-                  {labels.newCol}
-                </h2>
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-xl sm:text-3xl font-bold text-[var(--text-primary)] truncate m-0">
+                      {labels.newCol}
+                    </h2>
 
-                <div className="sm:hidden flex-shrink-0">
+                    <div className="sm:hidden flex-shrink-0">
+                      <ForwardButton
+                        href={`/${locale}/products?sort=newest`}
+                        label={labels.viewAll}
+                        locale={locale}
+                        size="sm"
+                      />
+                    </div>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed m-0">
+                    {labels.newSub}
+                  </p>
+                </div>
+
+                <div className="hidden sm:block flex-shrink-0">
                   <ForwardButton
                     href={`/${locale}/products?sort=newest`}
                     label={labels.viewAll}
                     locale={locale}
-                    size="sm"
                   />
                 </div>
               </div>
 
-              <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed m-0">
-                {labels.newSub}
-              </p>
-            </div>
-
-            <div className="hidden sm:block flex-shrink-0">
-              <ForwardButton
-                href={`/${locale}/products?sort=newest`}
-                label={labels.viewAll}
+              <InfiniteProductGrid
+                initialProducts={newestResponse.items}
+                initialTotal={newestResponse.total}
                 locale={locale}
+                filters={{ sort: 'newest' }}
+                isNew
+                gridClassName="grid grid-cols-1 min-[340px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 lg:gap-7"
               />
             </div>
-          </div>
-
-          {newestResponse.items.length === 0 ? (
-            <EmptyState message={labels.empty} />
-          ) : (
-            <InfiniteProductGrid
-              initialProducts={newestResponse.items}
-              initialTotal={newestResponse.total}
-              locale={locale}
-              filters={{ sort: 'newest' }}
-              isNew
-              gridClassName="grid grid-cols-1 min-[340px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 lg:gap-7"
-            />
-          )}
-        </div>
-      </section>
-      </ScrollReveal>
+          </section>
+        </ScrollReveal>
+      )}
 
       {/* ===================================================
           5. UNIFIED ATELIER STORY & CONCIERGE SPLIT
@@ -631,7 +631,11 @@ export default async function HomePage({ params }: HomePageProps) {
       <ScrollReveal>
         <section
           id="contact"
-          className="home-section scroll-mt-24"
+          className={
+            showNewArrivals
+              ? 'home-section scroll-mt-24'
+              : 'home-section home-section-muted scroll-mt-24'
+          }
           style={{ scrollMarginTop: '6rem' }}
           aria-label={labels.contactTitle}
         >
@@ -788,22 +792,5 @@ export default async function HomePage({ params }: HomePageProps) {
       </section>
       </ScrollReveal>
     </>
-  )
-}
-
-function EmptyState({ message }: { message: string }) {
-  return (
-    <div
-      className="text-center py-16 px-6 rounded-2xl border border-[var(--border)] bg-[var(--card-bg)] space-y-4"
-      role="status"
-    >
-      <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border)] flex items-center justify-center text-[var(--accent)]">
-        <ShoppingBag className="w-6 h-6" />
-      </div>
-
-      <p className="text-sm font-medium text-[var(--text-muted)]">
-        {message}
-      </p>
-    </div>
   )
 }

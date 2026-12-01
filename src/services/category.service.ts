@@ -16,6 +16,11 @@ export interface StoreCategory {
   config: CategoryConfig
 }
 
+function normalizeEnCategoryName(name: string): string {
+  const trimmed = name.trim()
+  return trimmed.toLowerCase() === 'niquab' ? 'Niqab' : trimmed
+}
+
 export const categoryService = {
   async getCategories(): Promise<StoreCategory[]> {
     const [dbCategories, activeProducts] = await Promise.all([
@@ -41,7 +46,7 @@ export const categoryService = {
       slug: c.slug,
       nameAr: c.nameAr,
       nameFr: c.nameFr === 'Niqabs' ? 'Niquab' : c.nameFr,
-      nameEn: c.nameEn,
+      nameEn: normalizeEnCategoryName(c.nameEn),
       image: c.image,
       sortOrder: c.sortOrder,
       isActive: c.isActive,
@@ -72,7 +77,7 @@ export const categoryService = {
       slug: cat.slug,
       nameAr: cat.nameAr,
       nameFr: cat.nameFr === 'Niqabs' ? 'Niquab' : cat.nameFr,
-      nameEn: cat.nameEn,
+      nameEn: normalizeEnCategoryName(cat.nameEn),
       image: cat.image,
       sortOrder: cat.sortOrder,
       isActive: cat.isActive,

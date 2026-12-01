@@ -1043,9 +1043,10 @@ h6 {
 }
 
 .badge-gold {
-  background: var(--gold-bg);
-  color: var(--gold);
-  border: 1px solid rgba(184, 150, 90, 0.25);
+  background: rgba(26, 20, 16, 0.84);
+  color: #f5e0b5;
+  border: 1px solid rgba(212, 174, 120, 0.45);
+  backdrop-filter: blur(4px);
 }
 
 .badge-success {
@@ -1070,6 +1071,7 @@ h6 {
   position: relative;
   display: flex;
   flex-direction: column;
+  height: 100%;
 }
 
 .product-card:hover {
